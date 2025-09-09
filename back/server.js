@@ -3,7 +3,7 @@ const express = require("express");
 const cors = require("cors");
 const mysql = require("mysql2/promise");
 
-const app = Express();
+const app = express();
 
 const pool = mysql.createPool({
   host: process.env.HOST,
@@ -15,16 +15,23 @@ const pool = mysql.createPool({
   queueLimit: 0,
 });
 
-app.get("api/user", async (req, res) => {
+// API route
+app.get("/api/user", async (req, res) => {
   try {
-    const [rows] = pool.query("SELECT * from USERS");
+    const [rows] = await pool.query("SELECT * FROM USERS");
     res.json(rows);
   } catch (e) {
-    res.status(500).json({ message: "err fetching data " });
+    console.error(e);
+    res.status(500).json({ message: "Error fetching data" });
   }
 });
 
-const PORT = process.env.PORT;
+// Root route
+app.get("/", (req, res) => {
+  res.status(200).json({ message: "its alive!" });
+});
+
+const PORT = process.env.PORT || 4000;
 app.listen(PORT, () => {
-  console.log(` server running on ${PORT}`);
+  console.log(`Server running on port ${PORT}`);
 });
